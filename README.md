@@ -1,27 +1,23 @@
-# ÉMUDEC — site de présentation
+# ÉMUDEC — grandir, lire, s’épanouir
 
-Site vitrine responsive pour l’association ÉMUDEC et son programme jeunesse KIREX (Kids Reading Experience).
+Site vitrine responsive d’ÉMUDEC (ÉMU de Compassion) et de KIREX, son programme de lecture jeunesse lancé en 2023.
 
-## Voir le site en local
+## Lancer le site
 
-Ouvrir `index.html` dans un navigateur. Le site est statique : aucune installation ni serveur applicatif n’est nécessaire.
+Ouvrir `index.html` dans un navigateur. Le site est statique et ne demande aucune installation.
 
-## Fonctions
+## Contenu et fonctionnalités
 
-- Navigation mobile et liens directs vers WhatsApp, le courriel et Facebook.
-- Mini-guide de lecture proposant une idée selon l’âge de l’enfant.
-- Apparitions au défilement, petites animations d’illustration et barre de progression.
-- Respect du réglage système « réduire les animations ».
+- Présentation de la mission d’ÉMUDEC et de ses quatre domaines : éducation, nutrition, santé et protection de l’enfance.
+- Présentation de KIREX : ateliers de lecture, défi des vacances, lectures à voix haute, mini-bibliothèques, rencontres parents et KIREX Bookshop.
+- Logos et photos fournis dans le dossier client, optimisés pour le web dans `assets/`.
+- Carnet familial de lecture : ajout d’un livre et de minutes, objectif hebdomadaire modifiable et aperçu des jours de lecture. Les entrées restent dans le stockage local du navigateur ; aucun compte ni serveur ne les reçoit.
+- Mini-guide de lecture selon l’âge, navigation mobile et animations avec respect de l’option système de réduction du mouvement.
 
 ## Hébergement temporaire gratuit
 
-Le dépôt peut être publié avec GitHub Pages : dans les réglages du dépôt, choisir **Pages → GitHub Actions**. Pour une présentation privée, connecter le dépôt à Vercel et garder la protection de prévisualisation activée. Le contenu de cette première version est public et ne contient aucune donnée de formulaire.
+GitHub Pages convient pour une présentation publique de cette maquette statique : activer **Settings → Pages** sur la branche `main`. Le site ne contient aucun formulaire envoyé vers un serveur. Le carnet de lecture est local à chaque navigateur.
 
-## Éléments à valider avec ÉMUDEC
+## À confirmer avant publication officielle
 
-- Confirmer que le site doit présenter l’association sous le nom ÉMUDEC et KIREX comme son programme jeunesse.
-- Confirmer le numéro WhatsApp `+237 694 18 00 65`, l’adresse `sonffosandra@gmail.com` et la localisation Biyem-Assi, Yaoundé.
-- Ajouter les photos, le logo officiel et les informations de prochains ateliers quand l’équipe les aura sélectionnés.
-- Compléter la page avec les autres programmes, partenaires et coordonnées de l’association.
-
-Les horaires et dates d’événements ne sont pas publiés dans cette maquette, car les annonces visibles sur Facebook sont déjà passées.
+Les documents du client et la page Facebook n’indiquent pas la même adresse de quartier à Yaoundé. Le site affiche donc seulement « Yaoundé, Cameroun » jusqu’à confirmation. Confirmer aussi les coordonnées de contact et les horaires d’activités auprès de l’équipe.

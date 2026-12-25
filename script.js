@@ -52,3 +52,70 @@ window.addEventListener('scroll', () => {
     progressQueued = true;
   }
 }, { passive: true });
+
+// Carnet de lecture : les entrées restent dans le navigateur de la famille.
+const readingForm = document.querySelector('#readingForm');
+const readingStoreKey = 'kirex-reading-passport-v1';
+const goalStoreKey = 'kirex-reading-goal-v1';
+const readingFeedback = document.querySelector('#readingFeedback');
+const readingGoal = document.querySelector('#readingGoal');
+const readDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const mondayOf = (date) => {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  return monday;
+};
+const readEntries = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(readingStoreKey) || '[]');
+    return Array.isArray(saved) ? saved.filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && Number.isFinite(Number(entry.minutes))) : [];
+  } catch { return []; }
+};
+const storedGoal = Number(localStorage.getItem(goalStoreKey));
+readingGoal.value = storedGoal >= 10 && storedGoal <= 600 ? storedGoal : 60;
+const renderReadingWeek = () => {
+  const today = new Date();
+  const monday = mondayOf(today);
+  const dates = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    return date;
+  });
+  const week = readEntries().filter((entry) => entry.date >= readDate(dates[0]) && entry.date <= readDate(dates[6]));
+  const minutes = week.reduce((total, entry) => total + Number(entry.minutes), 0);
+  const goal = Math.max(10, Math.min(600, Number(readingGoal.value) || 60));
+  document.querySelector('#weekMinutes').textContent = String(minutes);
+  document.querySelector('#weekSessions').textContent = String(week.length);
+  document.querySelector('#readingProgressLabel').textContent = `${minutes} / ${goal} min`;
+  document.querySelector('#readingProgressFill').style.width = `${Math.min(100, (minutes / goal) * 100)}%`;
+  document.querySelector('#weekDays').innerHTML = dates.map((date, index) => {
+    const hasRead = week.some((entry) => entry.date === readDate(date));
+    const names = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    return `<span class="day-chip${hasRead ? ' has-read' : ''}" aria-label="${names[index]}${hasRead ? ', lecture notée' : ''}"><i>${hasRead ? '✦' : '·'}</i>${names[index]}</span>`;
+  }).join('');
+};
+readingGoal.addEventListener('change', () => {
+  const goal = Math.max(10, Math.min(600, Number(readingGoal.value) || 60));
+  readingGoal.value = String(goal);
+  localStorage.setItem(goalStoreKey, String(goal));
+  renderReadingWeek();
+});
+readingForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const formData = new FormData(readingForm);
+  const minutes = Number(formData.get('minutes'));
+  if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) {
+    readingFeedback.textContent = 'Entre 1 et 240 minutes pour ajouter ce moment de lecture.';
+    return;
+  }
+  const entries = readEntries();
+  entries.push({ date: readDate(new Date()), minutes, book: String(formData.get('book') || '').trim().slice(0, 60) });
+  localStorage.setItem(readingStoreKey, JSON.stringify(entries));
+  readingForm.reset();
+  document.querySelector('#readingMinutes').value = '10';
+  readingFeedback.textContent = 'Bravo, une nouvelle page de ton aventure est notée ✦';
+  readingFeedback.classList.remove('is-celebrating');
+  requestAnimationFrame(() => readingFeedback.classList.add('is-celebrating'));
+  renderReadingWeek();
+});
+renderReadingWeek();
