@@ -119,3 +119,65 @@ readingForm.addEventListener('submit', (event) => {
   renderReadingWeek();
 });
 renderReadingWeek();
+const kirexChapter = document.querySelector('#kirex');
+const storyStage = document.querySelector('.story-stage');
+if (kirexChapter && storyStage) {
+  const storyBook = document.querySelector('.story-book');
+  const storyMeter = document.querySelector('.story-progress-step');
+  const journeySteps = [...document.querySelectorAll('.journey-step')];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let storyFrameQueued = false;
+  const clamp01 = (value) => Math.min(1, Math.max(0, value));
+  const smoothRange = (value, start, end) => {
+    const position = clamp01((value - start) / (end - start));
+    return position * position * (3 - 2 * position);
+  };
+  const updateStoryBook = () => {
+    storyFrameQueued = false;
+    if (reducedMotion.matches) {
+      kirexChapter.style.setProperty('--story-progress', '1');
+      kirexChapter.style.setProperty('--cover-progress', '1');
+      storyBook.style.setProperty('--leaf-one-angle', '0deg');
+      storyBook.style.setProperty('--leaf-two-angle', '0deg');
+      storyBook.style.setProperty('--leaf-three-angle', '0deg');
+      storyBook.style.setProperty('--cover-angle', '-166deg');
+      storyBook.style.setProperty('--story-lift', '0px');
+      kirexChapter.style.setProperty('--story-percent', '100%');
+      storyMeter.textContent = '04 / 04';
+      return;
+    }
+    const rect = storyStage.getBoundingClientRect();
+    const sectionRect = kirexChapter.getBoundingClientRect();
+    const progress = window.matchMedia('(max-width: 760px)').matches
+      ? clamp01((window.innerHeight - rect.top) / (window.innerHeight + rect.height))
+      : clamp01(-sectionRect.top / Math.max(1, kirexChapter.offsetHeight - window.innerHeight));
+    const turns = [smoothRange(progress, 0.3, 0.5), smoothRange(progress, 0.49, 0.69), smoothRange(progress, 0.68, 0.88)];
+    kirexChapter.style.setProperty('--story-progress', String(progress));
+    kirexChapter.style.setProperty('--story-percent', `${progress * 100}%`);
+    const coverOpen = smoothRange(progress, 0.02, 0.32);
+    storyBook.style.setProperty('--cover-angle', `${-166 * coverOpen}deg`);
+    storyBook.style.setProperty('--story-lift', `${14 * (1 - progress)}px`);
+    storyBook.style.setProperty('--leaf-one-angle', `${-180 * turns[0]}deg`);
+    storyBook.style.setProperty('--leaf-two-angle', `${-180 * turns[1]}deg`);
+    storyBook.style.setProperty('--leaf-three-angle', `${-180 * turns[2]}deg`);
+    const chapter = Math.min(4, Math.floor(progress * 4) + 1);
+    storyMeter.textContent = `${String(chapter).padStart(2, '0')} / 04`;
+    const activeStep = Math.min(3, Math.floor(progress * 4));
+    journeySteps.forEach((step, index) => {
+      const active = index === activeStep;
+      step.classList.toggle('is-active', active);
+      if (active) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
+  };
+  const queueStoryUpdate = () => {
+    if (!storyFrameQueued) {
+      window.requestAnimationFrame(updateStoryBook);
+      storyFrameQueued = true;
+    }
+  };
+  window.addEventListener('scroll', queueStoryUpdate, { passive: true });
+  window.addEventListener('resize', queueStoryUpdate, { passive: true });
+  reducedMotion.addEventListener?.('change', queueStoryUpdate);
+  queueStoryUpdate();
+}
