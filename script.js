@@ -146,14 +146,22 @@ if (kirexChapter && storyStage) {
       storyMeter.textContent = '04 / 04';
       return;
     }
-    const rect = storyStage.getBoundingClientRect();
     const sectionRect = kirexChapter.getBoundingClientRect();
-    const progress = window.matchMedia('(max-width: 760px)').matches
-      ? clamp01((window.innerHeight - rect.top) / (window.innerHeight + rect.height))
-      : clamp01(-sectionRect.top / Math.max(1, kirexChapter.offsetHeight - window.innerHeight));
+    const progress = clamp01(-sectionRect.top / Math.max(1, kirexChapter.offsetHeight - window.innerHeight));
     const turns = [smoothRange(progress, 0.3, 0.5), smoothRange(progress, 0.49, 0.69), smoothRange(progress, 0.68, 0.88)];
     kirexChapter.style.setProperty('--story-progress', String(progress));
     kirexChapter.style.setProperty('--story-percent', `${progress * 100}%`);
+    const colorStops = [[0, [255, 243, 232]], [0.34, [255, 216, 186]], [0.67, [255, 239, 204]], [1, [255, 248, 237]]];
+    const colorIndex = colorStops.findIndex(([stop]) => stop >= progress);
+    const leftStop = colorStops[Math.max(0, colorIndex - 1)];
+    const rightStop = colorStops[Math.max(0, colorIndex)];
+    const colorMix = rightStop[0] === leftStop[0] ? 0 : (progress - leftStop[0]) / (rightStop[0] - leftStop[0]);
+    const storyColor = leftStop[1].map((channel, index) => Math.round(channel + (rightStop[1][index] - channel) * colorMix));
+    kirexChapter.style.setProperty('--story-bg', `rgb(${storyColor.join(' ')})`);
+    const trackTravel = Math.max(0, -sectionRect.top);
+    const sceneRunway = Math.max(1, kirexChapter.offsetHeight - window.innerHeight);
+    const parallaxExit = clamp01((trackTravel - sceneRunway) / Math.max(1, window.innerHeight));
+    document.querySelector('.family')?.style.setProperty('--family-lift', `${(1 - parallaxExit) * 22}px`);
     const coverOpen = smoothRange(progress, 0.02, 0.32);
     storyBook.style.setProperty('--cover-angle', `${-166 * coverOpen}deg`);
     storyBook.style.setProperty('--story-lift', `${14 * (1 - progress)}px`);
