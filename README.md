@@ -21,3 +21,11 @@ GitHub Pages convient pour une présentation publique de cette maquette statique
 ## À confirmer avant publication officielle
 
 Les documents du client et la page Facebook n’indiquent pas la même adresse de quartier à Yaoundé. Le site affiche donc seulement « Yaoundé, Cameroun » jusqu’à confirmation. Confirmer aussi les coordonnées de contact et les horaires d’activités auprès de l’équipe.
+
+## Rapports annuels
+
+Ouvrir `reports-editor.html` depuis le site pour préparer un rapport. Saisir l’année, le résumé, les chiffres clés et les rubriques, puis enregistrer le brouillon. Les brouillons sont conservés dans le navigateur utilisé. La sauvegarde JSON permet de les transférer ou de les restaurer.
+
+Pour publier, choisir **Exporter pour le site**, remplacer le fichier `reports-data.js` à la racine du projet par le fichier téléchargé, puis publier cette modification sur GitHub. La page des rapports affiche automatiquement les années disponibles et propose une version imprimable. Aucun rapport réel n’est prérempli en l’absence de chiffres annuels validés. L’éditeur fonctionne localement et ne publie pas directement sur le serveur.
+
+Le contenu de la section « Qui sommes-nous ? » provient du diaporama QSN ÉMUDEC fourni par le client. Le logo du chargement utilise le logo ÉMUDEC déjà intégré depuis le dossier client.
